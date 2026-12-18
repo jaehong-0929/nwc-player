@@ -1,0 +1,19 @@
+{
+  "name": "NWC 악보 플레이어",
+  "short_name": "NWC 플레이어",
+  "description": "NoteWorthy Composer(.nwc) 악보를 열어 보고 파트별로 듣는 앱",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fffbea",
+  "theme_color": "#fffbea",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "file_handlers": [
+    { "action": "./", "accept": { "application/octet-stream": [".nwc", ".nwctxt"] } }
+  ]
+}
