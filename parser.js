@@ -362,6 +362,7 @@
       st.ending = st.endingBar;
       maxMeasures = Math.max(maxMeasures, measures.length);
       assignLyrics(st);
+      st.drum = isDrumStaff(st);
     }
 
     // pad staves with empty measures so every staff has the same count
@@ -404,25 +405,38 @@
     }
   }
 
+  // Give every verse its syllables: it.lyrics[v] for verse v (it.lyric = verse 1, kept for older code).
   function assignLyrics(st) {
-    const verse = st.lyrics[0];
-    if (!verse || !verse.length) return;
-    let k = 0;
+    const eligible = [];
     let prevTie = new Set(), prevSlur = false;
     for (const m of st.measures) {
       for (const it of m.items) {
         if (it.kind !== 'note') continue;
         const tiedIn = it.notes.length && it.notes.every(n => prevTie.has(n.midi));
         const opt = it.opts.Lyric;
-        const eligible = opt === 'Always' || (opt !== 'Never' && !it.dur.grace && !tiedIn && !prevSlur);
+        const ok = opt === 'Always' || (opt !== 'Never' && !it.dur.grace && !tiedIn && !prevSlur);
         prevTie = new Set(it.notes.filter(n => n.tie).map(n => n.midi));
         prevSlur = it.dur.slur;
-        if (!eligible) continue;
-        if (k >= verse.length) return;
-        const syl = verse[k++];
-        it.lyric = /^_+$/.test(syl) ? '' : syl;
+        if (ok) eligible.push(it);
       }
     }
+    st.verses = 0;
+    st.lyrics.forEach((verse, v) => {
+      if (!verse || !verse.length) return;
+      st.verses = Math.max(st.verses, v + 1);
+      for (let k = 0; k < eligible.length && k < verse.length; k++) {
+        const it = eligible[k], syl = verse[k];
+        (it.lyrics || (it.lyrics = []))[v] = /^_+$/.test(syl) ? '' : syl;
+      }
+    });
+    for (const it of eligible) if (it.lyrics) it.lyric = it.lyrics[0] || null;
+  }
+
+  // Percussion part: MIDI channel 10, percussion clef, or a drum-like part name.
+  function isDrumStaff(st) {
+    if (st.channel === 10) return true;
+    if (st.objs.some(o => o.type === 'Clef' && o.f.Type === 'Percussion')) return true;
+    return /perc|drum|beat|\bvp\b|v\.p|퍼커|퍼쿠|드럼|비트/i.test((st.name || '') + ' ' + (st.label || ''));
   }
 
   // Order in which written measures are played, following repeats, endings, D.S./D.C., Coda and Fine.

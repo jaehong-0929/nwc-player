@@ -57,7 +57,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,label:focus-within
 #home{max-width:720px;margin:0 auto;padding:22px 16px 140px}
 .brand{text-align:center;margin:4px auto 22px}
 .brand .lg{display:inline-block;border-radius:22px;padding:10px 14px}
-.brand img{display:block;width:min(78vw,360px);height:auto}
+.brand img{display:block;width:min(90vw,460px);height:auto}
 .brand .by{margin:4px 0 0;font-size:15px;color:var(--mut);letter-spacing:.02em}
 .brand .by b{color:var(--ink)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .brand .lg{background:#fff6d6}}
@@ -68,6 +68,10 @@ button:focus-visible,select:focus-visible,input:focus-visible,label:focus-within
 .big:active{transform:translateY(1px)}
 #drop{margin-top:14px;border:2px dashed var(--line);border-radius:18px;padding:16px;text-align:center;color:var(--mut);font-size:14px}
 #drop.on{border-color:var(--hot);color:var(--ink)}
+.ios{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;font-size:15px}
+.ios summary{font-weight:700;cursor:pointer;min-height:28px}
+.ios ol{margin:10px 0 2px;padding-left:20px;color:var(--ink)}
+.ios li{margin:6px 0}
 .feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin:26px 0}
 .feat div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
 .feat b{display:block;font-size:16px}
@@ -81,6 +85,17 @@ button:focus-visible,select:focus-visible,input:focus-visible,label:focus-within
 #recent button.x{width:48px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--mut);font-size:20px}
 #err{display:none;margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--errbg);color:var(--errink);font-size:15px}
 .note{font-size:13px;color:var(--mut);margin-top:22px}
+.patch{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
+.patch h2{font-size:18px;margin:0 0 10px}
+.patch article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.patch header{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.patch header b{background:var(--yel);color:#1f1c14;border-radius:8px;padding:2px 10px;font-size:14px}
+.patch time{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.patch ul{margin:0;padding:0;list-style:none}
+.patch li{font-size:14px;padding:7px 0;border-top:1px solid var(--line)}
+.patch li:first-child{border-top:0}
+.patch li b{display:block;font-size:15px}
+.patch li span{color:var(--mut)}
 </style>
 <main id="home">
   <div class="brand"><span class="lg"><img src="logo.png" alt="DJ MONO" width="602" height="240"></span><p class="by">made by. <b>재롱</b></p></div>
@@ -88,6 +103,16 @@ button:focus-visible,select:focus-visible,input:focus-visible,label:focus-within
   <p>NoteWorthy Composer 파일을 열면 악보가 그려지고, 파트별로 듣거나 원하는 마디만 반복해서 들을 수 있어요.</p>
   <button class="big" id="openBig"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg>nwc 파일 열기</button>
   <div id="drop">컴퓨터에서는 파일을 여기에 끌어다 놓아도 돼요</div>
+  <details id="iosHelp" class="ios" hidden>
+    <summary>아이폰에서 구글 드라이브 파일 여는 법</summary>
+    <ol>
+      <li>휴대폰에 <b>Google Drive 앱</b>이 설치되어 있고 로그인되어 있어야 해요.</li>
+      <li>위 <b>nwc 파일 열기</b>를 누른 뒤 메뉴가 나오면 <b>파일 선택</b>을 고르세요.</li>
+      <li>아래쪽 <b>탐색</b> 탭을 누르고 <b>Drive</b>(Google Drive)를 고르면 드라이브 파일이 보여요.</li>
+      <li><b>Drive</b>가 안 보이면: 탐색 화면 오른쪽 위 <b>⋯</b> → <b>편집</b> → <b>Drive</b>를 켜고 <b>완료</b>.</li>
+      <li>그래도 안 되면 Google Drive 앱에서 파일의 <b>⋯</b> → <b>다음에서 열기</b> → <b>파일에 저장</b>으로 휴대폰에 저장한 뒤, 여기서 <b>나의 iPhone</b>에서 고르세요.</li>
+    </ol>
+  </details>
   <div id="err" role="alert"></div>
   <div id="recentBox" hidden>
     <h2>최근에 연 악보</h2>
@@ -99,6 +124,23 @@ button:focus-visible,select:focus-visible,input:focus-visible,label:focus-within
     <div><b>템포 조절</b><span>50%부터 150%까지, 재생 중에도 바로</span></div>
   </div>
   <p class="note">NoteWorthy Composer 1.3부터 2.75까지 모든 버전의 nwc 파일과 nwctxt 파일을 열 수 있어요. 파일은 이 기기 안에서만 열리고 어디에도 올라가지 않아요. 최근 파일 목록도 이 브라우저에만 저장돼요.</p>
+  <section class="patch" aria-labelledby="patchTitle">
+    <h2 id="patchTitle">업데이트 소식</h2>
+    <article>
+      <header><b>ver 1.1</b><time datetime="2026-12-21">2026.12.21</time></header>
+      <ul>
+        <li><b>더 작게 보기</b><span>악보를 30%까지 줄일 수 있어서 다음 줄도 한눈에 보여요.</span></li>
+        <li><b>소리 크게</b><span>전체 소리를 키웠고, 파트 화면에 전체 소리 크기 조절이 생겼어요.</span></li>
+        <li><b>베이스 강화</b><span>파트 볼륨을 300%까지 올릴 수 있고, 베이스 파트는 처음부터 더 크게 들려요.</span></li>
+        <li><b>퍼커션 재생</b><span>실제 드럼 녹음으로 음 위치마다 다른 드럼 소리가 나요.</span></li>
+        <li><b>가사</b><span>2절, 3절도 모두 나오고, NWC처럼 음절 간격과 하이픈을 맞췄어요.</span></li>
+        <li><b>피아노</b><span>실제 그랜드 피아노 녹음으로 바꿔 소리가 선명해졌어요.</span></li>
+        <li><b>진행 바</b><span>재생 위치 표시가 뒤로 가지 않게 고쳤어요.</span></li>
+        <li><b>앱 아이콘</b><span>홈 화면 바로가기 아이콘의 로고를 크게 키웠어요.</span></li>
+        <li><b>아이폰</b><span>구글 드라이브에서 파일 여는 방법 안내를 추가했어요.</span></li>
+      </ul>
+    </article>
+  </section>
 </main>
 
 <style>
@@ -180,6 +222,13 @@ button:focus-visible,select:focus-visible,input:focus-visible,label:focus-within
 .sw input:checked+i{background:var(--sw)}
 .sw input:checked+i::after{left:25px}
 .hint{font-size:13px;color:var(--mut);margin:10px 0 0}
+.opt.vol input{flex:1;accent-color:var(--sw);height:32px}
+.opt.vol output{width:48px;text-align:right;font-variant-numeric:tabular-nums}
+.pname b .pct{float:right;font-size:13px;font-weight:500;color:var(--mut);font-variant-numeric:tabular-nums}
+.pname b .tag{font-style:normal;font-size:11px;font-weight:700;background:var(--soft);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 74px);transform:translateX(-50%);z-index:50;background:#1f1c14;color:#fff;border-radius:12px;padding:8px 14px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:.92}
+.credit{font-size:12px;color:var(--mut);margin-top:10px}
 </style>
 <div id="sheet" role="dialog" aria-modal="true" aria-label="파트와 소리 설정">
   <div class="bg" id="sheetBg"></div>
@@ -189,15 +238,18 @@ button:focus-visible,select:focus-visible,input:focus-visible,label:focus-within
     <div id="parts"></div>
     <p class="hint"><b>듣기</b>를 끄면 그 파트 소리가 빠지고, <b>솔로</b>는 고른 파트만 들려요. 막대로 파트별 크기를 바꿀 수 있고, <b>악보</b>를 끄면 화면에서 숨겨져요.</p>
     <div class="opts">
-      <label class="opt"><span>소리</span><select id="sound"><option value="piano">피아노</option><option value="voice">부드러운 합창</option><option value="organ">오르간</option></select></label>
+      <label class="opt vol"><span>전체 소리 크기</span><input type="range" id="masterVol" min="30" max="200" step="5" value="100" aria-label="전체 소리 크기"><output id="masterOut">100%</output></label>
+      <label class="opt"><span>소리</span><select id="sound"><option value="piano">피아노 (실제 녹음)</option><option value="voice">부드러운 합창</option><option value="organ">오르간</option></select></label>
       <label class="opt"><span>메트로놈</span><span class="sw"><input type="checkbox" id="metro"><i></i></span></label>
       <label class="opt"><span>시작 전 한 마디 박자 세기</span><span class="sw"><input type="checkbox" id="countIn"><i></i></span></label>
       <label class="opt"><span>재생 위치 따라 화면 넘기기</span><span class="sw"><input type="checkbox" id="follow" checked><i></i></span></label>
     </div>
     <p class="hint">아이폰에서 소리가 안 나면 옆면 무음 스위치를 확인해 주세요.</p>
+    <p class="credit">피아노 소리: Salamander Grand Piano, Alexander Holm (CC BY 3.0) · 드럼 소리: Virtuosity Drums (CC0)</p>
   </div>
 </div>
 
+<div id="toast" role="status" aria-live="polite"></div>
 <script src="vexflow.js"></script>
 <script src="nwcbin.js"></script>
 <script src="parser.js"></script>
