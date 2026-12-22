@@ -14,7 +14,7 @@
     song: null, fileId: null, scale: 1, rate: 1, loop: false,
     range: null, rangeMode: 0, rangeA: null, startM: 0,
     parts: [], sound: 'piano', metro: false, countIn: false, follow: true,
-    systems: [], measureBox: [], playing: false, masterVol: 1,
+    systems: [], measureBox: [], playing: false, masterVol: 1, showCursor: true,
   };
 
   // ---------- storage (per-browser conveniences) ----------
@@ -147,8 +147,44 @@
     return w;
   }
 
-  function measureMinWidth(mi, vis) {
+  // Real minimum width of a measure, from VexFlow's own spacing (lyrics included), cached per view.
+  function vfMinWidth(mi, vis) {
+    const song = S.song, key = vis.join(',');
+    const cache = song._minW || (song._minW = {});
+    const c = cache[key] || (cache[key] = []);
+    if (c[mi] != null) return c[mi];
     let w = 0;
+    try {
+      const voices = [];
+      for (const k of vis) {
+        const items = song.staves[k].measures[mi].items.filter(it => !it.dur.grace);
+        if (!items.length) continue;
+        const clefN = vfClef(staffState(k, mi).clef);
+        const notes = [];
+        let tup = null;
+        for (const it of items) {
+          const n = makeNote(it, clefN, items.length === 1); if (!n) continue;
+          notes.push(n);
+          const tr = it.dur.triplet;
+          if (tr === 'First') tup = [n];
+          else if (tr && tup) { tup.push(n); if (tr === 'End') { try { new VF.Tuplet(tup, { num_notes: 3, notes_occupied: 2 }); } catch (e) { } tup = null; } }
+        }
+        if (!notes.length) continue;
+        const v = new VF.Voice({ num_beats: 4, beat_value: 4 }).setMode(VF.Voice.Mode.SOFT);
+        v.addTickables(notes); voices.push(v);
+      }
+      if (voices.length) {
+        const fm = new VF.Formatter();
+        voices.forEach(v => fm.joinVoices([v]));
+        w = fm.preCalculateMinTotalWidth(voices) + 34;
+      }
+    } catch (e) { w = 0; }
+    c[mi] = w;
+    return w;
+  }
+
+  function measureMinWidth(mi, vis) {
+    let w = VF ? vfMinWidth(mi, vis) : 0;
     for (const k of vis) {
       const items = S.song.staves[k].measures[mi].items;
       let s = 18;
@@ -430,8 +466,10 @@
         if (!tx.has(it.start) || tx.get(it.start) > xx) tx.set(it.start, xx);
       }
       const ticksMap = [...tx.entries()].sort((a, b) => a[0] - b[0]);
-      if (!ticksMap.length || ticksMap[0][0] > 0) ticksMap.unshift([0, nsx]);
+      if (!ticksMap.length || ticksMap[0][0] > 0) ticksMap.unshift([0, Math.min(nsx, ticksMap.length ? ticksMap[0][1] : nsx)]);
       ticksMap.push([g.ticks, x + w - 4]);
+      // keep positions increasing so the line can only move forward inside a measure
+      for (let q = 1; q < ticksMap.length; q++) if (ticksMap[q][1] < ticksMap[q - 1][1]) ticksMap[q][1] = ticksMap[q - 1][1];
       const box = { m: mi, x0: x, x1: x + w, map: ticksMap, sys };
       sys.measures.push(box);
       S.measureBox[mi] = box;
@@ -590,7 +628,7 @@
     if (hlEl.parentNode !== box.sys.el) box.sys.el.append(hlEl);
     const r = boxRect(box);
     if (hlEl._m !== mi) { Object.assign(hlEl.style, { left: r.left + 'px', width: r.width + 'px', top: r.top + 'px', height: r.height + 'px' }); hlEl._m = mi; }
-    if (tick == null) { curEl.remove(); return; }
+    if (tick == null || !S.showCursor) { curEl.remove(); return; }
     if (curEl.parentNode !== box.sys.el) box.sys.el.append(curEl);
     const mp = box.map;
     let xx = mp[0][1];
@@ -679,7 +717,7 @@
     27: ['claves', 1.4, .6], 28: ['clap', 1.1, .8], 29: ['guiros', 1.3, .6], 30: ['guirol', 1.2, .6], 31: ['claves', 1.1, .8],
     32: ['sidestick', 1.3, .7], 33: ['woodh', 1.5, .6], 34: ['cowbell', 1.4, .5],
     35: ['kick', 0.94, 1.1], 36: ['kick', 1, 1.1], 37: ['sidestick', 1, .9], 38: ['snare', 1, 1], 39: ['clap', 1, .9],
-    40: ['snare', 1.05, 1], 41: ['ltom', .8, 1], 42: ['hhclosed', 1, .75], 43: ['ltom', .9, 1], 44: ['hhpedal', 1, .65],
+    40: ['snare', 1.08, 1], 41: ['ltom', .8, 1], 42: ['hhclosed', 1, .75], 43: ['ltom', .9, 1], 44: ['hhpedal', 1, .65],
     45: ['ltom', 1, 1], 46: ['hhopen', 1, .7], 47: ['htom', .9, 1], 48: ['htom', 1, 1], 49: ['crash', 1, .6],
     50: ['htom', 1.12, 1], 51: ['ride', 1, 1.1], 52: ['china', 1, .6], 53: ['ridebell', 1, .8], 54: ['tamb', 1, .8],
     55: ['splash', 1, .6], 56: ['cowbell', 1, .7], 57: ['crash', 1.08, .6], 58: ['vibraslap', 1, .7], 59: ['ride', 1.06, 1.1],
@@ -689,6 +727,17 @@
     75: ['claves', 1, .8], 76: ['woodh', 1, .8], 77: ['woodl', 1, .8], 78: ['cuicam', 1, .7], 79: ['cuicao', 1, .7],
     80: ['trim', 1, .7], 81: ['trio', 1, .7], 82: ['shaker', 1.1, .7], 83: ['sleigh', 1, .7], 84: ['belltree', 1, .6],
     85: ['claves', 1.6, .7], 86: ['tumba', .85, .9], 87: ['tumba', .75, .9],
+  };
+  // Vocal percussion (beatbox) kit: short, dry mouth sounds synthesized for this app.
+  // note -> [sample, rate, level]; notes not listed fall back to the recorded drum kit.
+  const VP = {
+    27: ['vp_click', 1, .7], 28: ['vp_clap', 1, .8], 31: ['vp_stick', 1, .8], 32: ['vp_click', 1, .7], 33: ['vp_click', 1, .7], 34: ['vp_rim', 1, .6],
+    35: ['vp_kick2', 1, 1.1], 36: ['vp_kick', 1, 1.1], 37: ['vp_stick', 1, .9], 38: ['vp_snare', 1, .95], 39: ['vp_clap', 1, .85],
+    40: ['vp_snare2', 1, .95], 41: ['vp_tom6', 1, 1], 42: ['vp_hh_closed', 1, .7], 43: ['vp_tom5', 1, 1], 44: ['vp_hh_pedal', 1, .65],
+    45: ['vp_tom4', 1, 1], 46: ['vp_hh_open', 1, .65], 47: ['vp_tom3', 1, 1], 48: ['vp_tom2', 1, 1], 49: ['vp_crash', 1, .55],
+    50: ['vp_tom1', 1, 1], 51: ['vp_ride', 1, .7], 52: ['vp_crash', .9, .55], 53: ['vp_bell', 1, .6], 54: ['vp_shaker', 1, .7],
+    55: ['vp_crash', 1.15, .5], 56: ['vp_rim', .85, .7], 57: ['vp_crash', 1.05, .55], 59: ['vp_ride', 1.05, .7],
+    69: ['vp_shaker', .9, .6], 70: ['vp_shaker', 1.1, .6], 75: ['vp_click', 1, .8], 76: ['vp_click', 1.2, .8], 77: ['vp_click', .85, .8], 82: ['vp_shaker', 1, .6],
   };
   const sampleCache = {}; // name -> Promise<AudioBuffer|null>
   const buffers = {};     // name -> AudioBuffer (once loaded)
@@ -700,8 +749,8 @@
     ac = new AC({ latencyHint: 'interactive' });
     master = ac.createGain(); master.gain.value = S.masterVol;
     const comp = ac.createDynamicsCompressor();
-    comp.threshold.value = -22; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.25;
-    const makeup = ac.createGain(); makeup.gain.value = 2.4;
+    comp.threshold.value = -20; comp.knee.value = 10; comp.ratio.value = 3; comp.attack.value = 0.02; comp.release.value = 0.3;
+    const makeup = ac.createGain(); makeup.gain.value = 2.2;
     const lim = ac.createDynamicsCompressor();
     lim.threshold.value = -2; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.1;
     master.connect(comp); comp.connect(makeup); makeup.connect(lim); lim.connect(ac.destination);
@@ -724,7 +773,7 @@
       for (let i = 0; i < n; i++) {
         const g = ac.createGain();
         let out = g;
-        if (ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = n > 1 ? (i / (n - 1) - 0.5) * 0.4 : 0; g.connect(p); out = p; }
+        if (ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = S.song.staves[i].drum ? 0 : n > 1 ? (i / (n - 1) - 0.5) * 0.4 : 0; g.connect(p); out = p; }
         out.connect(master);
         busses.push({ g });
       }
@@ -757,7 +806,7 @@
     if (S.song && S.song.staves.some(st => st.drum)) {
       const names = new Set();
       S.song.staves.forEach(st => { if (st.drum) st.measures.forEach(m => m.items.forEach(it => it.notes.forEach(n => names.add(drumFor(n.midi)[0])))); });
-      names.forEach(n => list.push('drums/' + n + '.mp3'));
+      names.forEach(n => list.push(n + '.mp3'));
     }
     return list;
   }
@@ -775,9 +824,11 @@
     return loadingPromise;
   }
 
+  // [folder/sample path, rate, level] for a drum note in the chosen kit
   function drumFor(midi) {
-    if (DRUM[midi]) return DRUM[midi];
-    return midi < 27 ? DRUM[35] : DRUM[42];
+    if (S.kit === 'vp' && VP[midi]) { const v = VP[midi]; return ['vp/' + v[0], v[1], v[2]]; }
+    const d = DRUM[midi] || (midi < 27 ? DRUM[35] : DRUM[42]);
+    return ['drums/' + d[0], d[1], d[2]];
   }
 
   function silentWav() {
@@ -816,23 +867,29 @@
     return rec;
   }
 
-  let openHat = null;
+  // Like a real kit, a new hit on the same drum (or any hi-hat) cuts off the one still ringing,
+  // so fast notes stay clean instead of piling up.
+  const CHOKE = { hhclosed: 'hh', hhpedal: 'hh', hhopen: 'hh', kick: 'kick', snare: 'snare', rimshot: 'snare', sidestick: 'snare', clap: 'clap',
+    vp_hh_closed: 'hh', vp_hh_pedal: 'hh', vp_hh_open: 'hh', vp_kick: 'kick', vp_kick2: 'kick', vp_snare: 'snare', vp_snare2: 'snare', vp_rim: 'snare', vp_stick: 'snare', vp_clap: 'clap' };
+  const ringing = {}; // choke group -> voice still sounding
+  const DRUM_LEVEL = 0.65;
   function drumVoice(bus, midi, at, vel) {
-    const [name, rate, level] = drumFor(midi);
-    const buf = buffers['drums/' + name + '.mp3'];
-    // closed / pedal hi-hat chokes a ringing open hi-hat
-    if ((name === 'hhclosed' || name === 'hhpedal') && openHat) {
-      try { openHat.g.gain.setTargetAtTime(0, at, 0.02); } catch (e) { }
-      openHat = null;
+    const [path, rate, level] = drumFor(midi);
+    const buf = buffers[path + '.mp3'];
+    const name = path.slice(path.indexOf('/') + 1);
+    const grp = CHOKE[name];
+    if (grp && ringing[grp]) {
+      try { const og = ringing[grp].g.gain; og.cancelScheduledValues(at); og.setTargetAtTime(0, at, 0.012); } catch (e) { }
+      ringing[grp] = null;
     }
     const g = ac.createGain();
-    g.gain.value = level * (0.35 + 0.75 * vel);
+    g.gain.value = DRUM_LEVEL * level * (0.4 + 0.7 * vel);
     g.connect(bus);
     if (buf) {
       const src = ac.createBufferSource(); src.buffer = buf; src.playbackRate.value = rate;
       src.connect(g); src.start(at);
       const rec = track([src], g);
-      if (name === 'hhopen') openHat = rec;
+      if (grp) ringing[grp] = rec;
       return;
     }
     // fallback when the recording could not be loaded: a short noise burst
@@ -1166,10 +1223,12 @@
   });
   $('allOn').onclick = () => { S.parts.forEach((p, i) => { p.mute = false; p.solo = false; p.vol = defaultVol(S.song.staves[i]); }); buildParts(); applyMix(); saveMix(); };
   $('sound').onchange = (e) => { S.sound = e.target.value; store.set('nwcp.sound', S.sound); preloadSounds(); };
+  $('kit').onchange = (e) => { S.kit = e.target.value; store.set('nwcp.kit', S.kit); preloadSounds(); };
   $('masterVol').oninput = (e) => { S.masterVol = +e.target.value / 100; $('masterOut').textContent = e.target.value + '%'; store.set('nwcp.master', S.masterVol); applyMix(); };
   $('metro').onchange = (e) => { S.metro = e.target.checked; if (S.playing) { S.startM = S.lastPlayM ?? S.startM; stop(); play(); } };
   $('countIn').onchange = (e) => { S.countIn = e.target.checked; };
   $('follow').onchange = (e) => { S.follow = e.target.checked; };
+  $('showCursor').onchange = (e) => { S.showCursor = e.target.checked; store.set('nwcp.cursor', S.showCursor); if (!S.showCursor && curEl) curEl.remove(); };
   const ZOOMS = [0.3, 0.35, 0.4, 0.45, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.15, 1.3, 1.45, 1.6];
   function zoom(d) {
     let i = 0; ZOOMS.forEach((z, k) => { if (Math.abs(z - S.scale) < Math.abs(ZOOMS[i] - S.scale)) i = k; });
@@ -1195,7 +1254,9 @@
 
   // ---------- start ----------
   S.sound = store.get('nwcp.sound', 'piano'); $('sound').value = S.sound;
+  S.kit = store.get('nwcp.kit', 'vp'); $('kit').value = S.kit;
   S.masterVol = store.get('nwcp.master', 1);
+  S.showCursor = store.get('nwcp.cursor', true); $('showCursor').checked = S.showCursor;
   $('masterVol').value = Math.round(S.masterVol * 100); $('masterOut').textContent = Math.round(S.masterVol * 100) + '%';
   { const sc = store.get('nwcp.scale', null); if (sc) { S.scale = sc; S.userScale = true; } }
   // iPhone / iPad: show how to pick files from Google Drive

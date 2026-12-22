@@ -87,6 +87,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,label:focus-within
 .note{font-size:13px;color:var(--mut);margin-top:22px}
 .patch{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 .patch h2{font-size:18px;margin:0 0 10px}
+.patch article+article{margin-top:12px}
 .patch article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
 .patch header{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .patch header b{background:var(--yel);color:#1f1c14;border-radius:8px;padding:2px 10px;font-size:14px}
@@ -127,6 +128,16 @@ button:focus-visible,select:focus-visible,input:focus-visible,label:focus-within
   <section class="patch" aria-labelledby="patchTitle">
     <h2 id="patchTitle">업데이트 소식</h2>
     <article>
+      <header><b>ver 1.2</b><time datetime="2026-12-21">2026.12.21</time></header>
+      <ul>
+        <li><b>입 퍼커션</b><span>퍼커션 파트를 사람이 입으로 내는 비트박스 소리로 바꿨어요. 짧고 울림이 없어요.</span></li>
+        <li><b>퍼커션 소리 선택</b><span>파트 화면에서 입 퍼커션과 드럼 세트 중에 고를 수 있어요.</span></li>
+        <li><b>드럼 세트 정리</b><span>드럼 울림을 줄이고, 빠른 하이햇이 겹쳐 뭉개지지 않게 했어요.</span></li>
+        <li><b>부드러운 하이햇</b><span>날카롭게 튀던 하이햇과 심벌 소리를 부드럽게 다듬었어요.</span></li>
+        <li><b>깔끔한 합창 소리</b><span>퍼커션이 칠 때 노래 소리가 같이 출렁이던 현상을 줄였어요.</span></li>
+      </ul>
+    </article>
+    <article>
       <header><b>ver 1.1</b><time datetime="2026-12-21">2026.12.21</time></header>
       <ul>
         <li><b>더 작게 보기</b><span>악보를 30%까지 줄일 수 있어서 다음 줄도 한눈에 보여요.</span></li>
@@ -135,7 +146,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,label:focus-within
         <li><b>퍼커션 재생</b><span>실제 드럼 녹음으로 음 위치마다 다른 드럼 소리가 나요.</span></li>
         <li><b>가사</b><span>2절, 3절도 모두 나오고, NWC처럼 음절 간격과 하이픈을 맞췄어요.</span></li>
         <li><b>피아노</b><span>실제 그랜드 피아노 녹음으로 바꿔 소리가 선명해졌어요.</span></li>
-        <li><b>진행 바</b><span>재생 위치 표시가 뒤로 가지 않게 고쳤어요.</span></li>
+        <li><b>진행선</b><span>노란 재생 위치 선이 뒤로 가지 않게 고쳤고, 파트 화면에서 선을 켜고 끌 수 있어요.</span></li>
+        <li><b>악보 간격</b><span>음표가 많은 마디도 마디 밖으로 넘치지 않게 간격을 맞췄어요.</span></li>
         <li><b>앱 아이콘</b><span>홈 화면 바로가기 아이콘의 로고를 크게 키웠어요.</span></li>
         <li><b>아이폰</b><span>구글 드라이브에서 파일 여는 방법 안내를 추가했어요.</span></li>
       </ul>
@@ -239,13 +251,15 @@ button:focus-visible,select:focus-visible,input:focus-visible,label:focus-within
     <p class="hint"><b>듣기</b>를 끄면 그 파트 소리가 빠지고, <b>솔로</b>는 고른 파트만 들려요. 막대로 파트별 크기를 바꿀 수 있고, <b>악보</b>를 끄면 화면에서 숨겨져요.</p>
     <div class="opts">
       <label class="opt vol"><span>전체 소리 크기</span><input type="range" id="masterVol" min="30" max="200" step="5" value="100" aria-label="전체 소리 크기"><output id="masterOut">100%</output></label>
+      <label class="opt"><span>퍼커션 소리</span><select id="kit"><option value="vp">입 퍼커션 (비트박스)</option><option value="drums">드럼 세트</option></select></label>
       <label class="opt"><span>소리</span><select id="sound"><option value="piano">피아노 (실제 녹음)</option><option value="voice">부드러운 합창</option><option value="organ">오르간</option></select></label>
       <label class="opt"><span>메트로놈</span><span class="sw"><input type="checkbox" id="metro"><i></i></span></label>
       <label class="opt"><span>시작 전 한 마디 박자 세기</span><span class="sw"><input type="checkbox" id="countIn"><i></i></span></label>
+      <label class="opt"><span>재생 위치 선 표시</span><span class="sw"><input type="checkbox" id="showCursor" checked><i></i></span></label>
       <label class="opt"><span>재생 위치 따라 화면 넘기기</span><span class="sw"><input type="checkbox" id="follow" checked><i></i></span></label>
     </div>
     <p class="hint">아이폰에서 소리가 안 나면 옆면 무음 스위치를 확인해 주세요.</p>
-    <p class="credit">피아노 소리: Salamander Grand Piano, Alexander Holm (CC BY 3.0) · 드럼 소리: Virtuosity Drums (CC0)</p>
+    <p class="credit">피아노 소리: Salamander Grand Piano, Alexander Holm (CC BY 3.0) · 드럼 소리: Virtuosity Drums (CC0) · 입 퍼커션: 이 앱에서 직접 합성</p>
   </div>
 </div>
 
